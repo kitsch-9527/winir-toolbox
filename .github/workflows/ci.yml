@@ -155,7 +155,7 @@ jobs:
           fi
       - name: Upload test log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: windows-${{ matrix.goarch }}-test-log
           path: |
@@ -231,7 +231,7 @@ jobs:
           bash scripts/ci/starlark-delivery.sh 2>&1 | tee delivery.log
       - name: Upload delivery log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: delivery-log
           path: delivery.log
