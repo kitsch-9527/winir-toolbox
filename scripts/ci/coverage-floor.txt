@@ -1,0 +1,5 @@
+# Total statement coverage floor for `go test -p 1 ./...` (percent).
+# Phase 2 starts report-only (CI calls coverage-check.sh without --strict).
+# After the first green Windows run, set this to the measured total minus 2
+# points and change the CI step to --strict.
+0

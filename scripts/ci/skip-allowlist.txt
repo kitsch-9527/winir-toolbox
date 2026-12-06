@@ -1,0 +1,35 @@
+# Skip allowlist for `go test -json` (internal/tools/skipcheck).
+#
+# One path.Match pattern per line; trailing # comment allowed.
+# Keep this list minimal: every entry is an environment condition, not a waiver
+# for a real failure. `-strict` fails on anything not listed here.
+#
+# ── XP / release toolchain ────────────────────────────────────────────────
+# nt51 Go 1.20 fork is not installed on GitHub-hosted runners.
+TestRegressionXpBuild
+#
+# ── live Windows services / VSS (runner-dependent) ────────────────────────
+TestRunVSSAdmin_ListShadowsNoHang
+TestVSSCreate_*
+TestSvcList_RawFields
+#
+# ── event log backup/read (needs an elevated session / available channel) ─
+TestExportLogsToEvents_System
+TestExportLogsToEvents_ZeroDays
+TestEventLogRead_ReadSystemLog
+TestEventLogRead_SerializesToListOfDicts
+TestEventExport_*
+TestTraceReal
+#
+# ── hardware/media/desktop probes that may be absent on a hosted runner ───
+TestFilePe_OnSelf
+TestFileIcon_ReturnsBytes
+TestNetworkAdapterDetail_ByName
+TestWalkFiltered_SymlinkNotFollowed
+TestProcessCache_CheckPidReuse_*
+TestCopyFileEx_*
+TestVerify_PublisherEqualsFirstSigner
+#
+# ── x64-only environment rewrite probes (runner is x64, kept for self-hosted 386) ──
+TestRewriteProgramFiles64_OnX64
+TestRewriteProgramFiles64_CaseInsensitive

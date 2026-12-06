@@ -1,0 +1,57 @@
+# ── Build output ──
+build/
+dist/
+/out/
+*.obj
+*.o
+*.a
+
+# ── Generated sources ──
+go.modern.mod
+go.modern.sum
+go.work
+go.work.sum
+
+# ── Collection / test outputs ──
+output_*/
+/patch_*/
+software_list_*/
+startup_scan_*/
+System.evtx
+samples/out/*
+!samples/out/.gitkeep
+*.log
+
+# ── Test artifacts ──
+test_*.csv
+test_*.json
+test_*.txt
+coverage.out
+coverage.html
+*.test
+
+# ── Windows / editors / OS ──
+*.exe
+*.dll
+*.so
+*.dylib
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+.claude/
+
+# ── Secrets and local environment ──
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ── Local toolchain ──
+third_party/nt51/go/
+
+# ── Tooling scratch ──
+graphflow-out/
+/nul

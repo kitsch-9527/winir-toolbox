@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a reproducible defect in the engine or a sample action.
+title: "[bug] "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not attach real evidence, customer data, hostnames, IPs or unredacted logs.**
+        Security issues: use SECURITY.md, not this form.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Release tag or commit SHA.
+      placeholder: v0.1.0 or 0123abc
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and architecture
+      placeholder: Windows 10 22H2 x64, Windows XP SP3 x86
+    validations:
+      required: true
+  - type: textarea
+    id: action
+    attributes:
+      label: Action / bundle
+      description: Which sample or your own action? Paste the minimal .star source if possible.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command line
+      placeholder: build\toolbox-engage.exe collect samples\action\software_list\main.star --lang en
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the error code and a short, sanitized log.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed real evidence, hostnames, users, IPs and other sensitive data.
+          required: true
+        - label: I searched existing issues.
+          required: true

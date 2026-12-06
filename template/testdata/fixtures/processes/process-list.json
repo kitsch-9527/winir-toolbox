@@ -1,0 +1,32 @@
+{
+  "generated_by": "template fixture; synthetic data only",
+  "processes": [
+    {
+      "pid": 1000,
+      "ppid": 4,
+      "name": "AgentDaemon.exe",
+      "session_id": 0,
+      "create_time": "2026-01-01 09:00:00",
+      "path": "C:\\Program Files\\ExampleAV\\EndpointAgent\\AgentDaemon.exe",
+      "user_name": "EXAMPLE\\analyst"
+    },
+    {
+      "pid": 1001,
+      "ppid": 1000,
+      "name": "AgentUI.exe",
+      "session_id": 1,
+      "create_time": "2026-01-01 09:00:05",
+      "path": "C:\\Program Files\\ExampleAV\\EndpointAgent\\EndpointAgent.exe",
+      "user_name": "EXAMPLE\\analyst"
+    },
+    {
+      "pid": 2000,
+      "ppid": 1000,
+      "name": "remote-agent.exe",
+      "session_id": 0,
+      "create_time": "2026-01-01 09:05:00",
+      "path": "C:\\ProgramData\\ExampleAV\\EndpointAgent\\remote-agent.exe",
+      "user_name": "NT AUTHORITY\\SYSTEM"
+    }
+  ]
+}

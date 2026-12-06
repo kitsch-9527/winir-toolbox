@@ -1,0 +1,12 @@
+# samples/out/ — Starlark 样例编译产物目录
+#
+# 本目录在 .gitignore 中忽略（samples/out/*），仅保留此占位文件，
+# 使目录在 git/jj 中稳定存在。
+#
+# 编译链：samples/action/<name>/main.star → samples/out/<name>.starc（受限谓词编译）
+#                                        → samples/out/<name>.tbp  （--pack，自包含全量 stdlib）
+# 目录工程（cli）只产 out/cli/cli.tbp。
+#
+# 由 scripts/build.ps1 的 Compile-Samples 默认驱动；也可手工：
+#   go run ./cmd/compile-star/ -i samples/action/software_list/main.star -o samples/out/software_list.starc
+#   go run ./cmd/compile-star/ --pack -i samples/action/software_list/main.star -o samples/out/software_list.tbp --stdlib-root starlark

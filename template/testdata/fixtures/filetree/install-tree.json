@@ -1,0 +1,12 @@
+{
+  "root": "C:\\Program Files\\ExampleAV\\EndpointAgent",
+  "generated_by": "template fixture; synthetic data only",
+  "entries": [
+    {"path": "EndpointAgent.exe", "size": 1048576, "mtime": "2026-01-01T09:00:00Z"},
+    {"path": "AgentDaemon.exe", "size": 524288, "mtime": "2026-01-01T09:00:00Z"},
+    {"path": "config\\agent.json", "size": 2048, "mtime": "2026-01-01T09:00:00Z"},
+    {"path": "config\\policy.json", "size": 1024, "mtime": "2026-01-01T09:00:00Z"},
+    {"path": "log\\agent.log", "size": 4096, "mtime": "2026-01-02T10:00:00Z"},
+    {"path": "db\\config.dat", "size": 8192, "mtime": "2026-01-02T10:00:00Z"}
+  ]
+}

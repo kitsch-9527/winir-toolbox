@@ -1,0 +1,11 @@
+Windows Registry Editor Version 5.00
+
+; Synthetic fixture for the ExampleAV template. No real endpoint data.
+[HKEY_LOCAL_MACHINE\SOFTWARE\ExampleAV\EndpointAgent]
+"installpath"="C:\\Program Files\\ExampleAV\\EndpointAgent"
+"version"="1.0.0-example"
+"channel"="template"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\ExampleAV\EndpointAgent\Config]
+"telemetry"="disabled"
+"log_dir"="C:\\ProgramData\\ExampleAV\\EndpointAgent\\log"

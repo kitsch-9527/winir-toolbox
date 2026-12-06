@@ -1,0 +1,238 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GO111MODULE: "on"
+  GOFLAGS: "-mod=vendor"
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.20.x"
+          cache: true
+      - name: gofmt
+        run: |
+          files="$(git ls-files '*.go' | grep -v '^vendor/')"
+          out="$(gofmt -l $files)"
+          if [ -n "$out" ]; then
+            echo "::error::gofmt required for:"
+            echo "$out"
+            exit 1
+          fi
+
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check required files
+        run: |
+          missing=0
+          for p in .collectroot samples/.collectroot \
+                   cmd/toolbox-run cmd/toolbox-engage cmd/compile-star \
+                   internal/engine internal/engage internal/stdio \
+                   internal/capabilities internal/kernel \
+                   starlark/lib starlark/tools starlark/official starlark/tests \
+                   starlark/tests/run_all.star \
+                   samples/action/cli/main.star samples/lib \
+                   examples/hello/main.star examples/system_info/main.star \
+                   template/samples/action/example_av/main.star \
+                   third_party/nt51/README.md \
+                   vendor/modules.txt \
+                   vendor/github.com/kitsch-9527/wcorefx/process \
+                   vendor/go.starlark.net/internal/slices; do
+            if [ ! -e "$p" ]; then
+              echo "::error::missing $p — checkout is incomplete or vendor is not synced"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+  compat:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.20.x"
+          cache: true
+      - name: Vendor and toolchain gate
+        run: bash scripts/ci/compat-check.sh
+
+  build:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.20.x"
+          cache: true
+      - name: Cross-build and vet
+        run: |
+          GOOS=windows GOARCH=386 go build ./...
+          GOOS=windows GOARCH=amd64 go build ./...
+          GOOS=windows GOARCH=386 go vet ./...
+          GOOS=windows GOARCH=amd64 go vet ./...
+      - name: Compile tests
+        run: |
+          GOOS=windows GOARCH=386 go test -exec=/bin/true ./...
+          GOOS=windows GOARCH=amd64 go test -exec=/bin/true ./...
+      - name: Static Starlark checks
+        run: |
+          go run ./internal/tools/starcheck
+          bash scripts/ci/starlark-inventory.sh
+
+  windows:
+    needs: preflight
+    runs-on: windows-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        goarch: [amd64, 386]
+    env:
+      GOOS: windows
+      GOARCH: ${{ matrix.goarch }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.20.x"
+          cache: true
+      - name: Build
+        shell: bash
+        run: go build ./...
+      - name: PR smoke tests
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -o pipefail
+          go test -json -p 1 ./internal/... ./cmd/... ./test -count=1 -timeout 3600s 2>&1 | tee test.log
+      - name: Full test suite (main / manual)
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -o pipefail
+          if [ "${{ matrix.goarch }}" = "amd64" ]; then
+            go test -json -p 1 ./... -count=1 -timeout 5400s \
+              -covermode=atomic -coverprofile=coverage.out 2>&1 | tee test.log
+          else
+            go test -json -p 1 ./... -count=1 -timeout 5400s 2>&1 | tee test.log
+          fi
+      - name: Skip and coverage report (amd64)
+        if: always() && matrix.goarch == 'amd64'
+        shell: bash
+        run: |
+          if [ -f test.log ]; then
+            go run ./internal/tools/skipcheck test.log | tee skip-report.txt
+          else
+            echo "no test.log (build/test step did not run) — skip report skipped" | tee skip-report.txt
+          fi
+          if [ -f coverage.out ]; then
+            bash scripts/ci/coverage-check.sh coverage.out | tee coverage-summary.txt
+          else
+            echo "no coverage.out (PR smoke run) — coverage report skipped" | tee coverage-summary.txt
+          fi
+      - name: Upload test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ matrix.goarch }}-test-log
+          path: |
+            test.log
+            skip-report.txt
+            coverage.out
+            coverage-summary.txt
+          if-no-files-found: ignore
+
+  pii:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # gitleaks-action lists PR commits on pull_request events (GET /pulls/N/commits);
+    # the workflow-level contents:read is not enough, so grant pull-requests:read here.
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # gitleaks scans the PR range (`prev-head^..head`); a shallow clone makes the
+      # previous commit unknown and the scan fails with "ambiguous argument".
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: PII and secret scan
+        run: bash scripts/check-pii.sh
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  modern:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.x"
+          cache: true
+      - name: Generate modern module file
+        run: bash scripts/ci/make-modern-mod.sh
+      - name: Cross-build and vet
+        run: |
+          set -eo pipefail
+          GOOS=windows GOARCH=386 go build -modfile=go.modern.mod -mod=mod ./...
+          GOOS=windows GOARCH=amd64 go build -modfile=go.modern.mod -mod=mod ./...
+          GOOS=windows GOARCH=386 go vet -modfile=go.modern.mod -mod=mod ./...
+          GOOS=windows GOARCH=amd64 go vet -modfile=go.modern.mod -mod=mod ./...
+
+  delivery:
+    needs: preflight
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.20.x"
+          cache: true
+      - name: Stage vendor-neutral template
+        shell: bash
+        run: |
+          cp -r template/samples/action/example_av samples/action/example_av
+          cp -r template/samples/lib/example_av samples/lib/example_av
+      - name: Build binaries, stdlib and samples
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1 -Engage -Clean
+      - name: Delivery chain
+        shell: bash
+        run: |
+          set -o pipefail
+          bash scripts/ci/starlark-delivery.sh 2>&1 | tee delivery.log
+      - name: Upload delivery log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: delivery-log
+          path: delivery.log
+          if-no-files-found: ignore

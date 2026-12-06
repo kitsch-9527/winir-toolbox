@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # Go modules are pinned to the Go 1.20 release toolchain and a patched
+  # vendor tree. Update them manually following CONTRIBUTING.md ("Vendor
+  # policy"); automated gomod PRs would break the XP/386 build.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

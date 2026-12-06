@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a capability, sample action or documentation improvement.
+title: "[feat] "
+labels: ["enhancement", "triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What collection/analysis problem are you trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Capability, action, output or documentation change.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This is vendor-neutral and can use synthetic fixtures.
+          required: true
+        - label: This does not require committing real evidence or vendor scripts.
+          required: true

@@ -1,0 +1,70 @@
+# github.com/go-ole/go-ole v1.3.0
+## explicit; go 1.12
+github.com/go-ole/go-ole
+github.com/go-ole/go-ole/oleutil
+# github.com/inconshreveable/mousetrap v1.1.0
+## explicit; go 1.18
+github.com/inconshreveable/mousetrap
+# github.com/kitsch-9527/wcorefx v1.1.0
+## explicit; go 1.20
+github.com/kitsch-9527/wcorefx/dns
+github.com/kitsch-9527/wcorefx/evtx
+github.com/kitsch-9527/wcorefx/file
+github.com/kitsch-9527/wcorefx/internal/winapi
+github.com/kitsch-9527/wcorefx/kernel
+github.com/kitsch-9527/wcorefx/network
+github.com/kitsch-9527/wcorefx/pefile
+github.com/kitsch-9527/wcorefx/process
+github.com/kitsch-9527/wcorefx/registry
+github.com/kitsch-9527/wcorefx/security
+github.com/kitsch-9527/wcorefx/service
+github.com/kitsch-9527/wcorefx/sysinfo
+github.com/kitsch-9527/wcorefx/task
+github.com/kitsch-9527/wcorefx/wmi
+# github.com/spf13/cobra v1.9.1
+## explicit; go 1.15
+github.com/spf13/cobra
+# github.com/spf13/pflag v1.0.6
+## explicit; go 1.12
+github.com/spf13/pflag
+# github.com/tidwall/gjson v1.18.0
+## explicit; go 1.12
+github.com/tidwall/gjson
+# github.com/tidwall/match v1.2.0
+## explicit; go 1.15
+github.com/tidwall/match
+# github.com/tidwall/pretty v1.2.1
+## explicit; go 1.16
+github.com/tidwall/pretty
+# github.com/yeka/zip v0.0.0-20231116150916-03d6312748a9
+## explicit
+github.com/yeka/zip
+# go.starlark.net v0.0.0-20260708150628-5395d018f003
+## explicit; go 1.20
+go.starlark.net/internal/compile
+go.starlark.net/internal/spell
+go.starlark.net/internal/slices
+go.starlark.net/resolve
+go.starlark.net/starlark
+go.starlark.net/starlarkstruct
+go.starlark.net/syntax
+# golang.org/x/crypto v0.0.0-20191011191535-87dc89f01550
+## explicit
+golang.org/x/crypto/pbkdf2
+# golang.org/x/sys v0.42.0 => golang.org/x/sys v0.30.0
+## explicit; go 1.18
+golang.org/x/sys/unix
+golang.org/x/sys/windows
+golang.org/x/sys/windows/registry
+# golang.org/x/text v0.22.0
+## explicit; go 1.18
+golang.org/x/text/encoding
+golang.org/x/text/encoding/charmap
+golang.org/x/text/encoding/internal
+golang.org/x/text/encoding/internal/identifier
+golang.org/x/text/encoding/simplifiedchinese
+golang.org/x/text/encoding/unicode
+golang.org/x/text/internal/utf8internal
+golang.org/x/text/runes
+golang.org/x/text/transform
+# golang.org/x/sys => golang.org/x/sys v0.30.0
